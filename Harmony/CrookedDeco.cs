@@ -346,13 +346,11 @@ public class CrookedDeco : IModApi
             EntityPlayerLocal ___playerEntity, GUIStyle ___guiStyleDebug, ref int __result)
         {
             // if (!___bDebugFocusedBlockEnabled && !forceDisplay) return;
-            WorldRayHitInfo hitInfo = ___playerEntity.inventory.holdingItemData.hitInfo;
+            WorldRayHitInfo hitInfo = ___playerEntity.HitInfo;
             Vector3i _blockPos = UnityEngine.Input.GetKey(KeyCode.LeftShift) | forceFocusedBlock ? hitInfo.hit.blockPos : hitInfo.lastBlockPos;
             var world = GameManager.Instance.World;
             if (world == null) return;
-            ChunkCluster chunkCluster = world.ChunkClusters[hitInfo.hit.clrIdx];
-            if (chunkCluster == null) return;
-            Chunk chunkFromWorldPos = (Chunk)chunkCluster.GetChunkFromWorldPos(_blockPos);
+            Chunk chunkFromWorldPos = (Chunk)world.GetChunkFromWorldPos(_blockPos);
             if (chunkFromWorldPos == null) return;
             int blockXz1 = World.toBlockXZ(_blockPos.x);
             int blockY = World.toBlockY(_blockPos.y);

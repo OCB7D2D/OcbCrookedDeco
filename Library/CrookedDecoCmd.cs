@@ -46,6 +46,10 @@ public class CrookedDecoCmd : ConsoleCmdAbstract
                     CrookedDeco.ReloadConfig();
                     CrookedDeco.ReloadMapping();
                     break;
+                case "idea":
+                    // list blocks that could use crooked deco config
+                    // Filter out everything that is clearly "square"
+                    break;
                 default:
                     Log.Warning("Unknown command " + _params[0]);
                     break;
