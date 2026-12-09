@@ -4,7 +4,7 @@ This mod adds (small) random variations to decorations and blocks.
 It alters scale and rotation for configured blocks within certain
 ranges. These need to be setup individually in order to not mess
 up visual rendering. It supports nearly all block model types,
-except `Ext3dModel` and `ShapeNew` (may added in the future).
+including `ShapeNew`, but not `Ext3dModel`.
 
 ![Crooked Trees and Grass](Screens/in-game-woods-crooked.jpg)
 
@@ -105,6 +105,7 @@ Only clone or download the repo if you know what you do!
 ### Unreleased
 
 - Update for 7 Days to Die V3.4, which changes the game code this mod relies on
+- Fix random block scaling, which stopped working with 7 Days to Die V3.4
 
 ### Version 0.7.0
 

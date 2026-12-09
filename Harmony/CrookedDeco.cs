@@ -240,16 +240,15 @@ public class CrookedDeco : IModApi
 
     // Code below is for BlockShapeNew
 
-    // Poor man's fix to save IL headache
-    static Vector3 CurrentScale = Vector3.one;
-
     [HarmonyPatch(typeof(BlockShapeNew))]
     [HarmonyPatch("renderFace")]
     public static class BlockShapeNew_renderFace
     {
         static readonly ulong Seed00 = StaticRandom.RandomSeed();
-        static Quaternion DynamicRotation(Vector3 _blockPos, BlockValue _blockValue, Quaternion quat)
+        static Quaternion DynamicRotation(Vector3 _blockPos, BlockValue _blockValue,
+            Quaternion quat, out Vector3 scale)
         {
+            scale = Vector3.one;
             // if (Enabled == false) return;
             if (_blockValue.Block.Properties.Values.TryGetValue(
                 "DynamicTransform", out string dynamicTransform))
@@ -264,7 +263,7 @@ public class CrookedDeco : IModApi
                     StaticRandom.HashSeed(ref seed, _blockPos.x);
                     StaticRandom.HashSeed(ref seed, _blockPos.y);
                     StaticRandom.HashSeed(ref seed, _blockPos.z);
-                    CurrentScale = config.GetScale(seed); // Used later
+                    scale = config.GetScale(seed);
                     StaticRandom.HashSeed(ref seed, seed);
                     if (config.GetRotation(toppled) is ICrookedVector rot)
                         return quat * rot.GetRotation(seed);
@@ -274,66 +273,74 @@ public class CrookedDeco : IModApi
                     Log.Out("Crooked Type not found: {0}", dynamicTransform);
                 }
             }
-            CurrentScale = Vector3.one;
             return quat;
         }
         static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions)
+            IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
             var codes = new List<CodeInstruction>(instructions);
-            for (var i = 0; i < codes.Count; i++)
+            FieldInfo rotations = AccessTools.Field(typeof(BlockShapeNew), "rotationsToQuats");
+            MethodInfo getRotation = AccessTools.Method(typeof(BlockValue), "get_rotation");
+            MethodInfo addition = AccessTools.Method(typeof(Vector3), "op_Addition",
+                new Type[] { typeof(Vector3), typeof(Vector3) });
+            MethodInfo multiply = AccessTools.Method(typeof(Quaternion), "op_Multiply",
+                new Type[] { typeof(Quaternion), typeof(Vector3) });
+            int rotationIndex = -1, rotationMatches = 0;
+            LocalVariableInfo rotationLocal = null;
+            for (var i = 0; i + 4 < codes.Count; i++)
             {
-                if (codes[i].opcode != OpCodes.Ldsfld) continue;
-                if (++i >= codes.Count) break;
-                if (codes[i].opcode != OpCodes.Ldarga_S) continue;
-                if (++i >= codes.Count) break;
-                if (codes[i].opcode != OpCodes.Call) continue;
-                if (!(codes[i].operand is MethodInfo met)) continue;
-                if (met.Name != "get_rotation") continue;
-                if (++i >= codes.Count) break;
-                if (codes[i].opcode != OpCodes.Ldelem) continue;
-                if (!(codes[i].operand is Type trf)) continue;
-                if (trf.FullName != "UnityEngine.Quaternion") continue;
-                if (++i >= codes.Count) break;
-                if (codes[i].opcode != OpCodes.Stloc_S) continue;
-                if (!(codes[i].operand is LocalVariableInfo vdf)) continue;
-                // if (vdf.LocalIndex != 28) continue;
-                if (++i >= codes.Count) break;
-                // Since we insert always at this position, you need to read the code from bottom to top ;)
-                MethodInfo method = AccessTools.Method(typeof(BlockShapeNew_renderFace), "DynamicRotation");
-                codes.Insert(i, new CodeInstruction(OpCodes.Stloc_S, vdf.LocalIndex)); // pop and store
-                codes.Insert(i, new CodeInstruction(OpCodes.Call, method)); // call function
-                codes.Insert(i, new CodeInstruction(OpCodes.Ldloc_S, vdf.LocalIndex)); // put quaternion
-                codes.Insert(i, new CodeInstruction(OpCodes.Ldarg_2)); // put blockValue
-                codes.Insert(i, new CodeInstruction(OpCodes.Ldarg_3)); // put drawPos
-                Log.Out(" Patched BlockShapeNew.renderFace rotation");
-                break;
+                if (codes[i].opcode != OpCodes.Ldsfld || !Equals(codes[i].operand, rotations)) continue;
+                if (codes[i + 1].opcode != OpCodes.Ldarga_S && codes[i + 1].opcode != OpCodes.Ldarga) continue;
+                if (codes[i + 2].opcode != OpCodes.Call || !Equals(codes[i + 2].operand, getRotation)) continue;
+                if (codes[i + 3].opcode != OpCodes.Ldelem || !Equals(codes[i + 3].operand, typeof(Quaternion))) continue;
+                if (codes[i + 4].opcode != OpCodes.Stloc_S && codes[i + 4].opcode != OpCodes.Stloc) continue;
+                if (!(codes[i + 4].operand is LocalVariableInfo local) || local.LocalType != typeof(Quaternion)) continue;
+                rotationIndex = i + 5;
+                rotationLocal = local;
+                rotationMatches++;
             }
-            for (var i = 0; i < codes.Count; i++)
+            int scaleIndex = -1, scaleMatches = 0;
+            for (var i = 0; i + 3 < codes.Count; i++)
             {
-                if (codes[i].opcode != OpCodes.Ldloc_S) continue;
-                if (!(codes[i].operand is LocalVariableInfo vdf)) continue;
-                if (vdf.LocalIndex != 29) continue;
-                if (++i >= codes.Count) break;
-                if (codes[i].opcode != OpCodes.Call) continue;
-                if (!(codes[i].operand is MethodInfo met1)) continue;
-                if (met1.Name != "op_Addition") continue;
-                if (++i >= codes.Count) break;
-                if (codes[i].opcode != OpCodes.Call) continue;
-                if (!(codes[i].operand is MethodInfo met2)) continue;
-                if (met2.Name != "op_Multiply") continue;
-                if (++i >= codes.Count) break;
-                if (codes[i].opcode != OpCodes.Ldloc_S) continue;
-                if (!(codes[i].operand is LocalVariableInfo rdf)) continue;
-                if (rdf.LocalIndex != 30) continue;
-                // We don't remove the item from the stack, we re-use it
-                MethodInfo method = AccessTools.Method(typeof(Vector3), "Scale",
-                    new Type[] { typeof(Vector3), typeof(Vector3) });
-                codes.Insert(i-1, new CodeInstruction(OpCodes.Call, method)); // call function
-                FieldInfo field = AccessTools.Field(typeof(CrookedDeco), "CurrentScale");
-                codes.Insert(i - 1, new CodeInstruction(OpCodes.Ldsfld, field)); // put scale
-                Log.Out(" Patched BlockShapeNew.renderFace scaling");
+                if (codes[i].opcode != OpCodes.Ldloc_S && codes[i].opcode != OpCodes.Ldloc) continue;
+                if (!(codes[i].operand is LocalVariableInfo center) || center.LocalType != typeof(Vector3)) continue;
+                if (codes[i + 1].opcode != OpCodes.Call || !Equals(codes[i + 1].operand, addition)) continue;
+                if (codes[i + 2].opcode != OpCodes.Call || !Equals(codes[i + 2].operand, multiply)) continue;
+                if (codes[i + 3].opcode != OpCodes.Ldloc_S && codes[i + 3].opcode != OpCodes.Ldloc) continue;
+                if (!(codes[i + 3].operand is LocalVariableInfo offset) || offset.LocalType != typeof(Vector3)) continue;
+                scaleIndex = i + 2;
+                scaleMatches++;
             }
+            if (rotationMatches != 1 || scaleMatches != 1 || scaleIndex < rotationIndex)
+                throw new InvalidOperationException("Cannot patch BlockShapeNew.renderFace: expected one rotation " +
+                    "and one subsequent scaling match, found " + rotationMatches + " rotation and " + scaleMatches + " scaling matches.");
+
+            LocalBuilder scale = generator.DeclareLocal(typeof(Vector3));
+            MethodInfo scaleMethod = AccessTools.Method(typeof(Vector3), "Scale",
+                new Type[] { typeof(Vector3), typeof(Vector3) });
+            // Scale the centered vertex before rotation, leaving world-space translation unchanged.
+            var scaling = new CodeInstruction[] {
+                new CodeInstruction(OpCodes.Ldloc, scale),
+                new CodeInstruction(OpCodes.Call, scaleMethod)
+            };
+            scaling[0].labels.AddRange(codes[scaleIndex].labels);
+            codes[scaleIndex].labels.Clear();
+            codes.InsertRange(scaleIndex, scaling);
+
+            MethodInfo method = AccessTools.Method(typeof(BlockShapeNew_renderFace), "DynamicRotation");
+            var rotation = new CodeInstruction[] {
+                new CodeInstruction(OpCodes.Ldarg_3),
+                new CodeInstruction(OpCodes.Ldarg_2),
+                new CodeInstruction(OpCodes.Ldloc, rotationLocal),
+                new CodeInstruction(OpCodes.Ldloca, scale),
+                new CodeInstruction(OpCodes.Call, method),
+                new CodeInstruction(OpCodes.Stloc, rotationLocal)
+            };
+            rotation[0].labels.AddRange(codes[rotationIndex].labels);
+            codes[rotationIndex].labels.Clear();
+            codes.InsertRange(rotationIndex, rotation);
+            Log.Out(" Patched BlockShapeNew.renderFace rotation");
+            Log.Out(" Patched BlockShapeNew.renderFace scaling");
             return codes;
         }
     }
