@@ -352,9 +352,11 @@ public class CrookedDeco : IModApi
         static void Postfix(NGuiWdwDebugPanels __instance, int x, int y, bool forceFocusedBlock,
             EntityPlayerLocal ___playerEntity, GUIStyle ___guiStyleDebug, ref int __result)
         {
-            // if (!___bDebugFocusedBlockEnabled && !forceDisplay) return;
+            if (___playerEntity == null || ___playerEntity.inventory.holdingItemData == null ||
+                !___playerEntity.HitInfo.bHitValid) return;
             WorldRayHitInfo hitInfo = ___playerEntity.HitInfo;
-            Vector3i _blockPos = UnityEngine.Input.GetKey(KeyCode.LeftShift) | forceFocusedBlock ? hitInfo.hit.blockPos : hitInfo.lastBlockPos;
+            Vector3i _blockPos = InputUtils.ShiftKeyPressed | forceFocusedBlock ? hitInfo.hit.blockPos : hitInfo.lastBlockPos;
+            if (_blockPos.y < 0 || _blockPos.y >= 256) return;
             var world = GameManager.Instance.World;
             if (world == null) return;
             Chunk chunkFromWorldPos = (Chunk)world.GetChunkFromWorldPos(_blockPos);

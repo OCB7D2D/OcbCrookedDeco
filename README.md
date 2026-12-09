@@ -90,7 +90,7 @@ created blocks will have the latest config applied.
 
 Use the debug mode (console `dm`) and F3 info panel
 to see which crooked type a certain block has. Remember
-to press left-shift to target the actual focused block.
+to press either Shift key to target the actual focused block.
 
 ### Download and Install
 
@@ -107,6 +107,8 @@ Only clone or download the repo if you know what you do!
 - Update for 7 Days to Die V3.4, which changes the game code this mod relies on
 - Fix random block scaling, which stopped working with 7 Days to Die V3.4
 - Fix the national park sign not getting its random placement variation
+- Fix errors from the F3 debug panel while no block or player data is available
+- Allow either Shift key to inspect the focused block with the debug panel
 
 ### Version 0.7.0
 
