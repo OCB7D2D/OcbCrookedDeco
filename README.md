@@ -106,6 +106,7 @@ Only clone or download the repo if you know what you do!
 
 - Update for 7 Days to Die V3.4, which changes the game code this mod relies on
 - Fix random block scaling, which stopped working with 7 Days to Die V3.4
+- Fix the national park sign not getting its random placement variation
 
 ### Version 0.7.0
 
