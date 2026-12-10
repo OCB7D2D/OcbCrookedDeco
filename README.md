@@ -124,7 +124,7 @@ to press either Shift key to target the actual focused block.
 
 ### Download and Install
 
-End-Users are encouraged to download my mods from [NexusMods][4].  
+End-Users are encouraged to download my mods from [NexusMods][6].\
 Every download there helps me to buy stuff for mod development.
 
 Otherwise please use one of the [official releases][1] here.  
@@ -132,7 +132,7 @@ Only clone or download the repo if you know what you do!
 
 ## Changelog
 
-### Unreleased
+### Version 0.8.0
 
 - Update for 7 Days to Die V3.4, which changes the game code this mod relies on
 - Fix random block scaling, which stopped working with 7 Days to Die V3.4
@@ -198,8 +198,9 @@ Only clone or download the repo if you know what you do!
 
 - Initial version
 
-[1]: https://github.com/OCB7D2D/A20BepInExPreloader
+[1]: https://github.com/OCB7D2D/OcbCrookedDeco/releases
 [3]: Library/CrookedDecoCmd.cs
 [2]: Settings
 [4]: https://github.com/OCB7D2D/OcbCrookedDeco/actions/workflows/ci.yml
 [5]: https://github.com/OCB7D2D/OcbCrookedDeco/actions/workflows/ci.yml/badge.svg
+[6]: https://www.nexusmods.com/7daystodie/mods/2096
