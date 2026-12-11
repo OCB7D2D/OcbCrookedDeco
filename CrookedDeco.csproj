@@ -1,166 +1,109 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>build\obj\$(MSBuildProjectName)</BaseIntermediateOutputPath>
+  </PropertyGroup>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
   <PropertyGroup>
     <PATH_7D2D_MANAGED Condition=" '$(PATH_7D2D_MANAGED)' == '' ">..\..\7DaysToDie_Data\Managed</PATH_7D2D_MANAGED>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <BaseIntermediateOutputPath>build\obj\$(AssemblyName)</BaseIntermediateOutputPath>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{15B6BBBC-5E5C-4064-B91E-26CF797E8E11}</ProjectGuid>
-    <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <ProjectGuid>{FFE5A4BF-AE11-4BDE-811B-BD2DAB67ED00}</ProjectGuid>
     <RootNamespace>CrookedDeco</RootNamespace>
     <AssemblyName>CrookedDeco</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
+    <TargetFramework>net48</TargetFramework>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <AssemblyTitle>OcbCrookedDeco</AssemblyTitle>
+    <Description>7D2D Module</Description>
+    <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
+    <Company>OCBNET</Company>
+    <Product>OCB Crooked Deco</Product>
+    <Copyright>Copyright © Marcel Greter 2022-2026</Copyright>
+    <GenerateAssemblyTrademarkAttribute>false</GenerateAssemblyTrademarkAttribute>
     <Deterministic>true</Deterministic>
+    <EnableSourceLink>false</EnableSourceLink>
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DisableImplicitFrameworkDefines>true</DisableImplicitFrameworkDefines>
+    <DisableImplicitConfigurationDefines>true</DisableImplicitConfigurationDefines>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
     <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
     <OutputPath>build\bin\Debug\</OutputPath>
     <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <PostBuildEvent>
-      copy /Y /B "$(AssemblyName).dll" "..\..\..\$(AssemblyName).dll"
-    </PostBuildEvent>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
     <OutputPath>build\bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <PostBuildEvent>
-      copy /Y /B "$(AssemblyName).dll" "..\..\..\$(AssemblyName).dll"
-    </PostBuildEvent>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="0Harmony">
-      <HintPath>$(PATH_7D2D_MANAGED)\0Harmony.dll</HintPath>
-    </Reference>
-    <Reference Include="Assembly-CSharp">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>$(PATH_7D2D_MANAGED)\Assembly-CSharp.dll</HintPath>
-    </Reference>
-    <Reference Include="LogLibrary">
-      <HintPath>$(PATH_7D2D_MANAGED)\LogLibrary.dll</HintPath>
-    </Reference>
-    <Reference Include="InControl">
-      <HintPath>$(PATH_7D2D_MANAGED)\InControl.dll</HintPath>
-    </Reference>
-    <Reference Include="Mono.Cecil">
-      <HintPath>$(PATH_7D2D_MANAGED)\Mono.Cecil.dll</HintPath>
-    </Reference>
-    <Reference Include="System">
-      <HintPath>$(PATH_7D2D_MANAGED)\System.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Core">
-      <HintPath>$(PATH_7D2D_MANAGED)\System.Core.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Xml.Linq">
-      <HintPath>$(PATH_7D2D_MANAGED)\System.Xml.Linq.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Data.DataSetExtensions">
-      <HintPath>$(PATH_7D2D_MANAGED)\System.Data.DataSetExtensions.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Data">
-      <HintPath>$(PATH_7D2D_MANAGED)\System.Data.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Xml">
-      <HintPath>$(PATH_7D2D_MANAGED)\System.Xml.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine">
-      <HintPath>$(PATH_7D2D_MANAGED)\UnityEngine.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.AssetBundleModule">
-      <HintPath>$(PATH_7D2D_MANAGED)\UnityEngine.AssetBundleModule.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.AudioModule">
-      <HintPath>$(PATH_7D2D_MANAGED)\UnityEngine.AudioModule.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.CoreModule">
-      <HintPath>$(PATH_7D2D_MANAGED)\UnityEngine.CoreModule.dll</HintPath>
+    <Reference Include="0Harmony;Assembly-CSharp;mscorlib;LogLibrary;System;System.Core;
+                        System.Xml;System.Xml.Linq;UnityEngine.CoreModule">
+      <HintPath>$(PATH_7D2D_MANAGED)\%(Identity).dll</HintPath>
+      <Private>False</Private>
     </Reference>
     <Reference Include="UnityEngine.IMGUIModule">
-      <HintPath>$(PATH_7D2D_MANAGED)\UnityEngine.IMGUIModule.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.InputLegacyModule">
-      <HintPath>$(PATH_7D2D_MANAGED)\UnityEngine.InputLegacyModule.dll</HintPath>
+      <HintPath>$(PATH_7D2D_MANAGED)\%(Identity).dll</HintPath>
+      <Private>False</Private>
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Harmony\CrookedDeco.cs" />
+    <Compile Include="Harmony\**\*.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Library\AssemblyInfo.cs" />
-    <Compile Include="Library\CrookedBaseVector.cs" />
-    <Compile Include="Library\CrookedBaseAxis.cs" />
-    <Compile Include="Library\CrookedConfig.cs" />
-    <Compile Include="Library\CrookedDecoCmd.cs" />
-    <Compile Include="Library\CrookedParser.cs" />
-    <Compile Include="Library\StaticRandom.cs" />
+    <Compile Include="Library\**\*.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Config\blocks.xml" />
+    <Content Include="Config\**\*" />
     <Content Include="ModInfo.xml" />
+    <UpToDateCheckInput Include="ModInfo.xml" />
+    <CustomAdditionalCompileInputs Include="ModInfo.xml" />
   </ItemGroup>
   <ItemGroup>
     <None Include="README.md" />
-    <None Include="Settings\appliances.cfg" />
-    <None Include="Settings\bags.cfg" />
-    <None Include="Settings\barrels.cfg" />
-    <None Include="Settings\beds.cfg" />
-    <None Include="Settings\blinds.cfg" />
-    <None Include="Settings\birdnests.cfg" />
-    <None Include="Settings\boulders.cfg" />
-    <None Include="Settings\cabinets.cfg" />
-    <None Include="Settings\cactuses.cfg" />
-    <None Include="Settings\cars.cfg" />
-    <None Include="Settings\caskets.cfg" />
-    <None Include="Settings\potty.cfg" />
-    <None Include="Settings\ground.cfg" />
-    <None Include="Settings\rocks.cfg" />
-    <None Include="Settings\chests.cfg" />
-    <None Include="Settings\garbage.cfg" />
-    <None Include="Settings\clocks.cfg" />
-    <None Include="Settings\racks.cfg" />
-    <None Include="Settings\hedge.cfg" />
-    <None Include="Settings\chairs.cfg" />
-    <None Include="Settings\computers.cfg" />
-    <None Include="Settings\coolers.cfg" />
-    <None Include="Settings\debug.cfg" />
-    <None Include="Settings\gravestones.cfg" />
-    <None Include="Settings\grills.cfg" />
-    <None Include="Settings\gym.cfg" />
-    <None Include="Settings\hay.cfg" />
-    <None Include="Settings\laundry.cfg" />
-    <None Include="Settings\lookers.cfg" />
-    <None Include="Settings\mailboxes.cfg" />
-    <None Include="Settings\mannequins.cfg" />
-    <None Include="Settings\paintings.cfg" />
-    <None Include="Settings\pallets.cfg" />
-    <None Include="Settings\parking.cfg" />
-    <None Include="Settings\potted.cfg" />
-    <None Include="Settings\pets.cfg" />
-    <None Include="Settings\piles.cfg" />
-    <None Include="Settings\plants.cfg" />
-    <None Include="Settings\playground.cfg" />
-    <None Include="Settings\posters.cfg" />
-    <None Include="Settings\rubble.cfg" />
-    <None Include="Settings\safes.cfg" />
-    <None Include="Settings\shopping.cfg" />
-    <None Include="Settings\signs.shop.cfg" />
-    <None Include="Settings\signs.street.cfg" />
-    <None Include="Settings\tires.cfg" />
-    <None Include="Settings\trash.cfg" />
-    <None Include="Settings\sofas.cfg" />
-    <None Include="Settings\traps.spikes.cfg" />
-    <None Include="Settings\trees.cfg" />
-    <None Include="Settings\utilities.cfg" />
+    <None Include="Settings\*.cfg" />
   </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyConfigurationAttribute">
+      <_Parameter1></_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyTrademarkAttribute">
+      <_Parameter1></_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyCultureAttribute">
+      <_Parameter1></_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.InteropServices.ComVisibleAttribute">
+      <_Parameter1>false</_Parameter1>
+      <_Parameter1_IsLiteral>true</_Parameter1_IsLiteral>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.InteropServices.GuidAttribute">
+      <_Parameter1>15b6bbbc-5e5c-4064-b91e-26cf797e8e11</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <ItemGroup>
+    <SourceRoot Include="$(MSBuildThisFileDirectory)" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+
+  <Target Name="SetAssemblyVersionsFromModInfo" BeforeTargets="GetAssemblyAttributes">
+    <XmlPeek XmlInputPath="$(MSBuildProjectDirectory)\ModInfo.xml" Query="/xml/Version/@value">
+      <Output TaskParameter="Result" PropertyName="_ModInfoVersion" />
+    </XmlPeek>
+    <Error Condition="'$(_ModInfoVersion)' == ''" Text="Could not read Version/@value from ModInfo.xml." />
+    <PropertyGroup>
+      <_FileVersionRevision Condition="'$(GITHUB_ACTIONS)' == 'true'">$(GITHUB_RUN_NUMBER)</_FileVersionRevision>
+      <_FileVersionRevision Condition="'$(GITHUB_ACTIONS)' != 'true'">0</_FileVersionRevision>
+    </PropertyGroup>
+    <Error Condition="'$(GITHUB_ACTIONS)' == 'true' and '$(_FileVersionRevision)' == ''" Text="GITHUB_RUN_NUMBER must be set in GitHub Actions." />
+    <PropertyGroup>
+      <AssemblyVersion>$(_ModInfoVersion).0</AssemblyVersion>
+      <FileVersion>$(_ModInfoVersion).$(_FileVersionRevision)</FileVersion>
+      <InformationalVersion>$(_ModInfoVersion)</InformationalVersion>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="CopyBuiltModAssembly" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true' and '$(SkipModAssemblyCopy)' != 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(MSBuildProjectDirectory)\$(TargetFileName)" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

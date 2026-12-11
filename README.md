@@ -1,4 +1,4 @@
-# OCB Crooked Deco Mod - 7 Days to Die (V3.2) Addon
+# OCB Crooked Deco Mod - 7 Days to Die (V3.4) Addon
 
 This mod adds (small) random variations to decorations and blocks.
 It alters scale and rotation for configured blocks within certain
@@ -101,6 +101,10 @@ Otherwise please use one of the [official releases][1] here.
 Only clone or download the repo if you know what you do!
 
 ## Changelog
+
+### Unreleased
+
+- Update for 7 Days to Die V3.4, which changes the game code this mod relies on
 
 ### Version 0.7.0
 

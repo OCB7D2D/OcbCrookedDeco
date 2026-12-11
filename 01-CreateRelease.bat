@@ -28,21 +28,14 @@ xcopy Config build\%NAME%\Config\ /S
 xcopy Resources build\%NAME%\Resources\ /S
 xcopy UIAtlases build\%NAME%\UIAtlases\ /S
 
-REM xcopy BepInEx build\%NAME%\BepInEx\ /S
-REM xcopy patchers\*.dll build\%NAME%\patchers\
-REM xcopy 98-install-bepinex.sh build\%NAME%\
-REM xcopy 98-install-bepinex.bat build\%NAME%\
-REM xcopy 99-uninstall-bepinex.sh build\%NAME%\
-REM xcopy 99-uninstall-bepinex.bat build\%NAME%\
-
 REM Copy mod specific Settings folder
 xcopy settings build\%NAME%\Settings\ /S
 
 cd build
-echo Packaging %NAME%-%VERSION%.zip
-powershell Compress-Archive %NAME% %NAME%-%VERSION%-V3.2.zip -Force
+echo Packaging %NAME%-%VERSION%-V3.4.zip
+powershell Compress-Archive %NAME% %NAME%-%VERSION%-V3.4.zip -Force
 cd ..
 
 SET RV=%ERRORLEVEL%
-if "%CI%"=="" pause
+if not defined CI pause
 exit /B %RV%
