@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -32,6 +33,8 @@ namespace OCB
         }
 
         private static readonly Regex StripWS = new Regex(@"\s+");
+        private static readonly Dictionary<string, Regex> MappingRegexes =
+            new Dictionary<string, Regex>();
 
         public static void ParseMapping(string path)
         {
@@ -56,7 +59,11 @@ namespace OCB
                 if (ops.Length < 2) throw new Exception("Not enough arguments for mapping");
                 for (int i = 1; i < ops.Length; i += 1)
                 {
-                    Regex search = new Regex(ops[i]);
+                    if (!MappingRegexes.TryGetValue(ops[i], out Regex search))
+                    {
+                        search = new Regex(ops[i]);
+                        MappingRegexes[ops[i]] = search;
+                    }
                     foreach (Block block in Block.list)
                     {
                         if (block == null) continue;
@@ -96,7 +103,12 @@ namespace OCB
                 if (ops.Length == 0) throw new Exception("Pass must be defined");
                 Config.TryGetValue(name, out CrookedConfig config);
                 if (config == null) config = new CrookedConfig(0, null, null);
-                config.Pass = int.Parse(ops[0]); // will throw on wrong format
+                if (!int.TryParse(ops[0], NumberStyles.Integer,
+                    CultureInfo.InvariantCulture, out int pass))
+                {
+                    throw new Exception("Invalid pass value: " + ops[0]);
+                }
+                config.Pass = pass;
                 for (int i = 1; i < ops.Length; i += 1)
                 {
                     string cfg = ops[i];
@@ -115,7 +127,15 @@ namespace OCB
                         if (pos == -1) throw new Exception("Opening parentheses not found: " + cfg);
                         if (cfg.Last() != ')') throw new Exception("Closing parentheses not found" + cfg);
                         var numbers = cfg.Substring(pos + 1, cfg.Length - pos - 2)
-                            .Split(',').ToList().ConvertAll(float.Parse);
+                            .Split(',').Select(value =>
+                            {
+                                if (!float.TryParse(value, NumberStyles.Float,
+                                    CultureInfo.InvariantCulture, out float number))
+                                {
+                                    throw new Exception("Invalid numeric value: " + value);
+                                }
+                                return number;
+                            }).ToList();
                         switch (cfg.Substring(0, pos))
                         {
                             case "SCL":
