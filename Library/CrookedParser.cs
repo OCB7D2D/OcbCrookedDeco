@@ -71,7 +71,7 @@ namespace OCB
                         blk = blk.Split(':').Last();
                         if (search.Match(blk).Success)
                         {
-                            if (debug) Log.Warning("Map {0} to {1}", ops[0], block);
+                            if (debug) Log.Warning("[OcbCrookedDeco] Map {0} to {1}", ops[0], block);
                             block.Properties.Values["DynamicTransform"] = ops[0];
                         }
                     }
@@ -499,13 +499,13 @@ namespace OCB
                                 }
                                 break;
                             default:
-                                Log.Out("Unknown {0}", cfg);
+                                Log.Out("[OcbCrookedDeco] Unknown {0}", cfg);
                                 break;
                         }
                     }
                 }
                 // Only for debugging purposes
-                if (debug) Log.Out("Parsed: {0} => {1}", name, config);
+                if (debug) Log.Out("[OcbCrookedDeco] Parsed: {0} => {1}", name, config);
                 // Set or update config
                 Config[name] = config;
             }

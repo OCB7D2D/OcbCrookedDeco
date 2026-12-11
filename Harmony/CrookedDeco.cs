@@ -17,7 +17,7 @@ public class CrookedDeco : IModApi
 
     public void InitMod(Mod mod)
     {
-        Log.Out("Loading OCB Crooked Deco/Tree Patch: " + GetType().ToString());
+        Log.Out("[OcbCrookedDeco] Loading OCB Crooked Deco/Tree Patch: " + GetType().ToString());
         new Harmony(GetType().ToString()).PatchAll(mod.AllAssemblies[0]);
         // ModEvents.GameStartDone.RegisterHandler(ReloadMapping);
         PathSettings = mod.Path + "/Settings/";
@@ -85,9 +85,8 @@ public class CrookedDeco : IModApi
 
     // Hook into specific event (whatever works)
     // Note `ModEvents.GameStartDone` is too late!
-    [HarmonyPatch(typeof(GameManager))]
-    [HarmonyPatch("createWorld")]
-    public class CraftingManager_InitForNewGame
+    [HarmonyPatch(typeof(GameManager), nameof(GameManager.createWorld))]
+    public class GameManager_CreateWorld
     {
         static void Prefix()
         {
@@ -124,7 +123,7 @@ public class CrookedDeco : IModApi
         {
             if (String.Equals(dynamicTransform, "none", StringComparison.OrdinalIgnoreCase)) return;
             if (String.Equals(dynamicTransform, "report", StringComparison.OrdinalIgnoreCase))
-                Log.Warning("Reporting {0}", _blockValue.Block);
+                Log.Warning("[OcbCrookedDeco] Reporting {0}", _blockValue.Block);
             else if (Config.TryGetValue(dynamicTransform, out CrookedConfig config))
             {
                 if (config.Pass != -1 && config.Pass != Pass) return;
@@ -133,7 +132,7 @@ public class CrookedDeco : IModApi
             }
             else
             {
-                Log.Out("Crooked Type not found: {0}", dynamicTransform);
+                Log.Out("[OcbCrookedDeco] Crooked Type not found: {0}", dynamicTransform);
             }
         }
         // else if (_blockValue.Block.Properties.Values.TryGetString(
@@ -149,8 +148,7 @@ public class CrookedDeco : IModApi
         // }
     }
 
-    [HarmonyPatch(typeof(BlockShape))]
-    [HarmonyPatch("OnBlockEntityTransformAfterActivated")]
+    [HarmonyPatch(typeof(BlockShape), nameof(BlockShape.OnBlockEntityTransformAfterActivated))]
     public class BlockShape_OnBlockEntityTransformAfterActivated
     {
         static void Postfix(
@@ -162,8 +160,7 @@ public class CrookedDeco : IModApi
         }
     }
 
-    [HarmonyPatch(typeof(BlockShapeModelEntity))]
-    [HarmonyPatch("OnBlockEntityTransformBeforeActivated")]
+    [HarmonyPatch(typeof(BlockShapeModelEntity), nameof(BlockShapeModelEntity.OnBlockEntityTransformBeforeActivated))]
     public class BlockShapeModelEntity_OnBlockEntityTransformBeforeActivated
     {
         static void Postfix(
@@ -175,8 +172,7 @@ public class CrookedDeco : IModApi
         }
     }
 
-    [HarmonyPatch(typeof(BlockShapeDistantDeco))]
-    [HarmonyPatch("OnBlockEntityTransformAfterActivated")]
+    [HarmonyPatch(typeof(BlockShapeDistantDeco), nameof(BlockShapeDistantDeco.OnBlockEntityTransformAfterActivated))]
     public class BlockShapeDistantDeco_OnBlockEntityTransformAfterActivated
 {
         static void Postfix(
@@ -188,9 +184,8 @@ public class CrookedDeco : IModApi
         }
     }
 
-    [HarmonyPatch(typeof(BlockShapeDistantDecoTree))]
-    [HarmonyPatch("OnBlockEntityTransformAfterActivated")]
-    public class BlockShapeModelEntity_OnBlockEntityTransformAfterActivated
+    [HarmonyPatch(typeof(BlockShapeDistantDecoTree), nameof(BlockShapeDistantDecoTree.OnBlockEntityTransformAfterActivated))]
+    public class BlockShapeDistantDecoTree_OnBlockEntityTransformAfterActivated
     {
         static void Postfix(
             Vector3i _blockPos,
@@ -202,8 +197,7 @@ public class CrookedDeco : IModApi
     }
 
     // BlockShapeGrass/BlockShapeBillboardPlant
-    [HarmonyPatch(typeof(BlockShapeBillboardPlant))]
-    [HarmonyPatch("RenderSpinMesh")]
+    [HarmonyPatch(typeof(BlockShapeBillboardPlant), nameof(BlockShapeBillboardPlant.RenderSpinMesh))]
     public class BlockShapeBillboardPlant_RenderSpinMesh
     {
 
@@ -234,8 +228,7 @@ public class CrookedDeco : IModApi
     }
 
     // BlockShapeGrassShort
-    [HarmonyPatch(typeof(BlockShapeBillboardPlant))]
-    [HarmonyPatch("RenderGridMesh")]
+    [HarmonyPatch(typeof(BlockShapeBillboardPlant), nameof(BlockShapeBillboardPlant.RenderGridMesh))]
     public class BlockShapeBillboardPlant_RenderGridMesh
     {
 
@@ -268,8 +261,7 @@ public class CrookedDeco : IModApi
 
     // Code below is for BlockShapeNew
 
-    [HarmonyPatch(typeof(BlockShapeNew))]
-    [HarmonyPatch("renderFace")]
+    [HarmonyPatch(typeof(BlockShapeNew), nameof(BlockShapeNew.renderFace))]
     public static class BlockShapeNew_renderFace
     {
         static readonly ulong Seed00 = StaticRandom.RandomSeed();
@@ -284,7 +276,7 @@ public class CrookedDeco : IModApi
                 ulong seed = Seed00;
                 if (String.Equals(dynamicTransform, "none", StringComparison.OrdinalIgnoreCase)) return quat;
                 if (String.Equals(dynamicTransform, "report", StringComparison.OrdinalIgnoreCase))
-                    Log.Warning("Reporting {0}", _blockValue.Block);
+                    Log.Warning("[OcbCrookedDeco] Reporting {0}", _blockValue.Block);
                 else if (Config.TryGetValue(dynamicTransform, out CrookedConfig config))
                 {
                     bool toppled = config.IsToppled(_blockValue.rotation);
@@ -298,7 +290,7 @@ public class CrookedDeco : IModApi
                 }
                 else
                 {
-                    Log.Out("Crooked Type not found: {0}", dynamicTransform);
+                    Log.Out("[OcbCrookedDeco] Crooked Type not found: {0}", dynamicTransform);
                 }
             }
             return quat;
@@ -307,8 +299,10 @@ public class CrookedDeco : IModApi
             IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
             var codes = new List<CodeInstruction>(instructions);
-            FieldInfo rotations = AccessTools.Field(typeof(BlockShapeNew), "rotationsToQuats");
-            MethodInfo getRotation = AccessTools.Method(typeof(BlockValue), "get_rotation");
+            FieldInfo rotations = typeof(BlockShapeNew).GetField(
+                nameof(BlockShapeNew.rotationsToQuats));
+            MethodInfo getRotation = typeof(BlockValue)
+                .GetProperty(nameof(BlockValue.rotation)).GetGetMethod();
             MethodInfo addition = AccessTools.Method(typeof(Vector3), "op_Addition",
                 new Type[] { typeof(Vector3), typeof(Vector3) });
             MethodInfo multiply = AccessTools.Method(typeof(Quaternion), "op_Multiply",
@@ -367,23 +361,24 @@ public class CrookedDeco : IModApi
             rotation[0].labels.AddRange(codes[rotationIndex].labels);
             codes[rotationIndex].labels.Clear();
             codes.InsertRange(rotationIndex, rotation);
-            Log.Out(" Patched BlockShapeNew.renderFace rotation");
-            Log.Out(" Patched BlockShapeNew.renderFace scaling");
+            Log.Out("[OcbCrookedDeco] Patched BlockShapeNew.renderFace rotation");
+            Log.Out("[OcbCrookedDeco] Patched BlockShapeNew.renderFace scaling");
             return codes;
         }
     }
 
-    [HarmonyPatch(typeof(NGuiWdwDebugPanels), "showDebugPanel_FocusedBlock")]
+    [HarmonyPatch(typeof(NGuiWdwDebugPanels), nameof(NGuiWdwDebugPanels.showDebugPanel_FocusedBlock))]
     [HarmonyPatch(new Type[] { typeof(int), typeof(int), typeof(bool) })]
     public static class FocusedBlockDebugPatch
     {
         static void Postfix(NGuiWdwDebugPanels __instance, int x, int y, bool forceFocusedBlock,
-            EntityPlayerLocal ___playerEntity, GUIStyle ___guiStyleDebug, ref int __result)
+            ref int __result)
         {
-            if (___playerEntity == null || ___playerEntity.inventory == null ||
-                ___playerEntity.inventory.holdingItemData == null ||
-                !___playerEntity.HitInfo.bHitValid) return;
-            WorldRayHitInfo hitInfo = ___playerEntity.HitInfo;
+            EntityPlayerLocal player = __instance.playerEntity;
+            if (player == null || player.inventory == null ||
+                player.inventory.holdingItemData == null ||
+                !player.HitInfo.bHitValid) return;
+            WorldRayHitInfo hitInfo = player.HitInfo;
             Vector3i _blockPos = InputUtils.ShiftKeyPressed | forceFocusedBlock ? hitInfo.hit.blockPos : hitInfo.lastBlockPos;
             if (_blockPos.y < 0 || _blockPos.y >= 256) return;
             var world = GameManager.Instance.World;
@@ -405,13 +400,13 @@ public class CrookedDeco : IModApi
             {
                 Utils.DrawOutline(new Rect(x + 5, __result, 200f, 25f),
                     "Config: " + dynamicTransform.ToString(),
-                    ___guiStyleDebug, Color.black, Color.white);
+                    NGuiWdwDebugPanels.guiStyleDebug, Color.black, Color.white);
                 __result += 16;
             }
             else
             {
                 Utils.DrawOutline(new Rect(x + 5, __result, 200f, 25f),
-                    "No crooked deco config", ___guiStyleDebug,
+                    "No crooked deco config", NGuiWdwDebugPanels.guiStyleDebug,
                     Color.black, Color.white);
                 __result += 16;
             }
