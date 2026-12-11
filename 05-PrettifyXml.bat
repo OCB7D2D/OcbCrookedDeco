@@ -10,6 +10,6 @@ if not exist "%NPM_GLOBAL%\@prettier\plugin-xml\src\plugin.js" (
   exit /b 1
 )
 
-call prettier --plugin "%NPM_GLOBAL%\@prettier\plugin-xml\src\plugin.js" --write "Config/**/*.xml"
+call prettier --plugin "%NPM_GLOBAL%\@prettier\plugin-xml\src\plugin.js" --use-tabs --write "Config/**/*.xml"
 
 pause
