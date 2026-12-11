@@ -109,6 +109,7 @@ Only clone or download the repo if you know what you do!
 - Fix the national park sign not getting its random placement variation
 - Fix errors from the F3 debug panel while no block or player data is available
 - Allow either Shift key to inspect the focused block with the debug panel
+- Fix old settings and block mappings staying active after reloading them
 
 ### Version 0.7.0
 

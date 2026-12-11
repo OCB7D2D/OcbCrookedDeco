@@ -31,12 +31,14 @@ public class CrookedDeco : IModApi
         {
             throw new Exception("Settings directory invalid: " + PathSettings);
         }
+        var nextConfig = new Dictionary<string, CrookedConfig>();
         foreach (string file in Directory.GetFiles(PathSettings))
         {
             if (!file.EndsWith(".cfg")) continue;
             if (!File.Exists(file)) continue;
-            CrookedParser.ParseConfig(file, ref Config);
+            CrookedParser.ParseConfig(file, ref nextConfig);
         }
+        Config = nextConfig;
     }
 
     static public void ReloadMapping()
@@ -47,11 +49,37 @@ public class CrookedDeco : IModApi
         {
             throw new Exception("Settings directory invalid: " + PathSettings);
         }
-        foreach (string file in Directory.GetFiles(PathSettings))
+        var previousMappings = new Dictionary<Block, string>();
+        foreach (Block block in Block.list)
         {
-            if (!file.EndsWith(".cfg")) continue;
-            if (!File.Exists(file)) continue;
-            CrookedParser.ParseMapping(file);
+            if (block == null || block.Properties == null || block.Properties.Values == null) continue;
+            if (block.Properties.Values.TryGetValue("DynamicTransform", out string type))
+            {
+                previousMappings[block] = type;
+                block.Properties.Values.Remove("DynamicTransform");
+            }
+        }
+        try
+        {
+            foreach (string file in Directory.GetFiles(PathSettings))
+            {
+                if (!file.EndsWith(".cfg")) continue;
+                if (!File.Exists(file)) continue;
+                CrookedParser.ParseMapping(file);
+            }
+        }
+        catch
+        {
+            foreach (Block block in Block.list)
+            {
+                if (block == null || block.Properties == null || block.Properties.Values == null) continue;
+                block.Properties.Values.Remove("DynamicTransform");
+            }
+            foreach (var mapping in previousMappings)
+            {
+                mapping.Key.Properties.Values["DynamicTransform"] = mapping.Value;
+            }
+            throw;
         }
     }
 
@@ -94,8 +122,8 @@ public class CrookedDeco : IModApi
         if (_blockValue.Block.Properties.Values.TryGetValue(
             "DynamicTransform", out string dynamicTransform))
         {
-            if (dynamicTransform.ToLower() == "none") return;
-            if (dynamicTransform.ToLower() == "report")
+            if (String.Equals(dynamicTransform, "none", StringComparison.OrdinalIgnoreCase)) return;
+            if (String.Equals(dynamicTransform, "report", StringComparison.OrdinalIgnoreCase))
                 Log.Warning("Reporting {0}", _blockValue.Block);
             else if (Config.TryGetValue(dynamicTransform, out CrookedConfig config))
             {
@@ -254,8 +282,8 @@ public class CrookedDeco : IModApi
                 "DynamicTransform", out string dynamicTransform))
             {
                 ulong seed = Seed00;
-                if (dynamicTransform.ToLower() == "none") return quat;
-                if (dynamicTransform.ToLower() == "report")
+                if (String.Equals(dynamicTransform, "none", StringComparison.OrdinalIgnoreCase)) return quat;
+                if (String.Equals(dynamicTransform, "report", StringComparison.OrdinalIgnoreCase))
                     Log.Warning("Reporting {0}", _blockValue.Block);
                 else if (Config.TryGetValue(dynamicTransform, out CrookedConfig config))
                 {
@@ -352,7 +380,8 @@ public class CrookedDeco : IModApi
         static void Postfix(NGuiWdwDebugPanels __instance, int x, int y, bool forceFocusedBlock,
             EntityPlayerLocal ___playerEntity, GUIStyle ___guiStyleDebug, ref int __result)
         {
-            if (___playerEntity == null || ___playerEntity.inventory.holdingItemData == null ||
+            if (___playerEntity == null || ___playerEntity.inventory == null ||
+                ___playerEntity.inventory.holdingItemData == null ||
                 !___playerEntity.HitInfo.bHitValid) return;
             WorldRayHitInfo hitInfo = ___playerEntity.HitInfo;
             Vector3i _blockPos = InputUtils.ShiftKeyPressed | forceFocusedBlock ? hitInfo.hit.blockPos : hitInfo.lastBlockPos;
