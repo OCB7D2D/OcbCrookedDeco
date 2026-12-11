@@ -105,8 +105,7 @@ public class CrookedDecoCmd : ConsoleCmdAbstract
                 case "block":
                     if (Block.GetBlockByName(_params[1]) is Block block)
                     {
-                        Block.GetBlockByName(_params[1]).Properties.
-                            Values["DynamicTransform"] = _params[2];
+                        block.Properties.Values["DynamicTransform"] = _params[2];
                     }
                     else
                     {
@@ -128,11 +127,31 @@ public class CrookedDecoCmd : ConsoleCmdAbstract
                 case "set":
                     if (CrookedDeco.Config.TryGetValue(_params[1], out var config))
                     {
+                        if (_params[2].StartsWith("Scale") && config.Scale == null)
+                        {
+                            Log.Warning("Scale is not configured for {0}", _params[1]);
+                            break;
+                        }
+                        if (_params[2].StartsWith("Rot") && config.Rotation == null)
+                        {
+                            Log.Warning("Rotation is not configured for {0}", _params[1]);
+                            break;
+                        }
+                        if (_params[2].StartsWith("AltRot") && config.AltRotation == null)
+                        {
+                            Log.Warning("Alternate rotation is not configured for {0}", _params[1]);
+                            break;
+                        }
                         switch (_params[2])
                         {
 
                             case "Pass":
-                                config.Pass = int.Parse(_params[3]);
+                                if (!int.TryParse(_params[3], out int pass))
+                                {
+                                    Log.Warning("Invalid pass value: {0}", _params[3]);
+                                    break;
+                                }
+                                config.Pass = pass;
                                 break;
 
                             case "ScaleMin":

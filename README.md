@@ -111,6 +111,7 @@ Only clone or download the repo if you know what you do!
 - Allow either Shift key to inspect the focused block with the debug panel
 - Fix old settings and block mappings staying active after reloading them
 - Read numbers in the settings files the same way on every system language
+- Report missing scale or rotation settings in console commands, not an error
 
 ### Version 0.7.0
 
