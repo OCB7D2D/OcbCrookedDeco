@@ -109,6 +109,7 @@ public class CrookedDeco : IModApi
         StaticRandom.HashSeed(ref seed, _blockPos.z);
         range.AddRotation(_ebcd.transform, seed, toppled);
         range.ApplyScale(_ebcd.transform, seed);
+        range.ApplyPosition(_ebcd.transform, seed);
     }
 
     static void Transform(

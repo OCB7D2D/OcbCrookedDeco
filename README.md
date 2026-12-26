@@ -57,6 +57,24 @@ y-axis has a normal distribution.
 
 Square distributions will prefer the middle of the range.
 
+#### Position Offsets
+
+The `OFF` options move a block by a random distance, given in blocks
+as a minimum and maximum. They only apply to blocks with a model of
+their own, not to `ShapeNew` blocks or grass.
+
+`TrashPile:0;OFFXZ(-0.2,0.2)`
+
+| Option  | Moves along                | Arguments                       |
+|---------|----------------------------|---------------------------------|
+| `OFF`   | all axes                   | `min,max` or one pair per axis  |
+| `OFFX`  | x (`OFFY`, `OFFZ` alike)   | `min,max`                       |
+| `OFFXZ` | x and z (`OFFXY`, `OFFYZ`) | `min,max` or one pair per axis  |
+
+With a single pair, `OFF` moves the same distance on all three axes,
+while the other options pick a new distance for each of their axes.
+The y axis is the height.
+
 ### Variation Mapping
 
 The format is `Map:${TYPE}:${REGEX}`, e.g.
@@ -114,6 +132,7 @@ Only clone or download the repo if you know what you do!
 - Report missing scale or rotation settings in console commands, not an error
 - Leave the grass to OcbPrettyGrass 0.7.0 or later when that mod is installed
 - Fix the random grass and decoration variation repeating with every chunk
+- Add `OFF` settings to move blocks with a model by a random distance
 
 ### Version 0.7.0
 

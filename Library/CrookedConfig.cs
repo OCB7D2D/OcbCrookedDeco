@@ -11,6 +11,7 @@ namespace OCB
         public ICrookedVector Rotation;
         public ICrookedVector AltRotation;
         public ICrookedVector Scale;
+        public ICrookedVector Offset;
         public Func<int, bool> FnToppled;
 
         public CrookedConfig(int Pass,
@@ -89,6 +90,17 @@ namespace OCB
             t.localScale = Scale.GetVector(seed);
         }
 
+        // Keeps the offset independent from the scale of the same block
+        static readonly ulong OffsetSalt = StaticRandom.RandomSeed();
+
+        public void ApplyPosition(Transform t, ulong seed)
+        {
+            if (Offset == null || t == null) return;
+            // The game sets the position anew before every activation
+            StaticRandom.HashSeed(ref seed, OffsetSalt);
+            t.localPosition += Offset.GetVector(seed);
+        }
+
         public void AddRotation(Transform t, ulong seed, bool toppled = false)
         {
             if (GetRotation(toppled) is ICrookedVector rot)
@@ -123,8 +135,8 @@ namespace OCB
         public override string ToString()
         {
             return String.Format("Crooked(" +
-                "pass: {0}, rot: {1}, scale: {2})",
-                Pass, Rotation, Scale);
+                "pass: {0}, rot: {1}, scale: {2}, offset: {3})",
+                Pass, Rotation, Scale, Offset);
         }
 
     }

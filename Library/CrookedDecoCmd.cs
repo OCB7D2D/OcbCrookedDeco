@@ -67,6 +67,7 @@ public class CrookedDecoCmd : ConsoleCmdAbstract
                     {
                         Log.Out("Show config for crooked type {0} (Pass {1})", _params[1], config.Pass);
                         Log.Out("  Scale: {0}", config.Scale);
+                        Log.Out("  Offset: {0}", config.Offset);
                         Log.Out("  Rotation: {0}", config.Rotation);
                         Log.Out("  AltRotation: {0}", config.AltRotation);
                     }
@@ -253,6 +254,7 @@ public class CrookedDecoCmd : ConsoleCmdAbstract
                         }
                         Log.Out("Updated {0} (Pass {1})", _params[1], config.Pass);
                         Log.Out("  Scale: {0}", config.Scale);
+                        Log.Out("  Offset: {0}", config.Offset);
                         Log.Out("  Rotation: {0}", config.Rotation);
                         Log.Out("  AltRotation: {0}", config.AltRotation);
 

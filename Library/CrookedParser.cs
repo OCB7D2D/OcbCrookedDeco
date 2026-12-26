@@ -79,6 +79,27 @@ namespace OCB
             }
         }
 
+        // Offset along the given axes, taking one min/max pair for all
+        // of them, or one pair per axis
+        private static ICrookedVector ParseOffset(string name,
+            List<float> numbers, bool x, bool y, bool z)
+        {
+            int axes = (x ? 1 : 0) + (y ? 1 : 0) + (z ? 1 : 0);
+            if (numbers.Count != 2 && numbers.Count != 2 * axes)
+                throw new Exception("Invalid number of arguments for " + name);
+            int next = 0;
+            CrookedAxis Axis(bool used)
+            {
+                if (!used) return new CrookedAxis(0f, 0f);
+                int at = numbers.Count == 2 ? 0 : 2 * next++;
+                return new CrookedAxis(numbers[at], numbers[at + 1]);
+            }
+            var axisX = Axis(x);
+            var axisY = Axis(y);
+            var axisZ = Axis(z);
+            return new CrookedVector3(axisX, axisY, axisZ);
+        }
+
         public static void ParseConfig(string path,
             ref Dictionary<string, CrookedConfig> Config)
         {
@@ -250,6 +271,42 @@ namespace OCB
                                     default:
                                         throw new Exception("Invalid number of arguments for SCLXZ");
                                 }
+                                break;
+                            // Offsets, unused axes are not moved
+                            case "OFF":
+                                switch (numbers.Count)
+                                {
+                                    case 2:
+                                        config.Offset = new CrookedVector(
+                                            numbers[0], numbers[1]);
+                                        break;
+                                    case 6:
+                                        config.Offset = new CrookedVector3(
+                                            numbers[0], numbers[1],
+                                            numbers[2], numbers[3],
+                                            numbers[4], numbers[5]);
+                                        break;
+                                    default:
+                                        throw new Exception("Invalid number of arguments for OFF");
+                                }
+                                break;
+                            case "OFFXY":
+                                config.Offset = ParseOffset("OFFXY", numbers, true, true, false);
+                                break;
+                            case "OFFXZ":
+                                config.Offset = ParseOffset("OFFXZ", numbers, true, false, true);
+                                break;
+                            case "OFFYZ":
+                                config.Offset = ParseOffset("OFFYZ", numbers, false, true, true);
+                                break;
+                            case "OFFX":
+                                config.Offset = ParseOffset("OFFX", numbers, true, false, false);
+                                break;
+                            case "OFFY":
+                                config.Offset = ParseOffset("OFFY", numbers, false, true, false);
+                                break;
+                            case "OFFZ":
+                                config.Offset = ParseOffset("OFFZ", numbers, false, false, true);
                                 break;
                             case "RX1":
                                 switch (numbers.Count)
