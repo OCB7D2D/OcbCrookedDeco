@@ -24,6 +24,37 @@ public class CrookedDeco : IModApi
         ReloadConfig();
     }
 
+    // All `.cfg` files of a folder, in a stable order
+    static IEnumerable<string> GetSettingsFiles(string path)
+    {
+        string[] files = Directory.GetFiles(path);
+        Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+        foreach (string file in files)
+        {
+            if (file.EndsWith(".cfg")) yield return file;
+        }
+    }
+
+    // Settings that other mods ship, in the load order of the mods
+    static IEnumerable<string> GetModSettingsFiles()
+    {
+        foreach (Mod mod in ModManager.GetLoadedMods())
+        {
+            string path = mod.Path + "/CrookedDecoConfig/";
+            if (!Directory.Exists(path)) continue;
+            foreach (string file in GetSettingsFiles(path))
+            {
+                yield return file;
+            }
+        }
+    }
+
+    // A faulty file of another mod must not disable all settings
+    static void ReportBrokenFile(string file, Exception ex)
+    {
+        Log.Error("[OcbCrookedDeco] Could not load {0}: {1}", file, ex.Message);
+    }
+
     static public void ReloadConfig()
     {
         if (PathSettings == null) return;
@@ -32,11 +63,14 @@ public class CrookedDeco : IModApi
             throw new Exception("Settings directory invalid: " + PathSettings);
         }
         var nextConfig = new Dictionary<string, CrookedConfig>();
-        foreach (string file in Directory.GetFiles(PathSettings))
+        foreach (string file in GetSettingsFiles(PathSettings))
         {
-            if (!file.EndsWith(".cfg")) continue;
-            if (!File.Exists(file)) continue;
             CrookedParser.ParseConfig(file, ref nextConfig);
+        }
+        foreach (string file in GetModSettingsFiles())
+        {
+            try { CrookedParser.ParseConfig(file, ref nextConfig); }
+            catch (Exception ex) { ReportBrokenFile(file, ex); }
         }
         Config = nextConfig;
     }
@@ -61,11 +95,14 @@ public class CrookedDeco : IModApi
         }
         try
         {
-            foreach (string file in Directory.GetFiles(PathSettings))
+            foreach (string file in GetSettingsFiles(PathSettings))
             {
-                if (!file.EndsWith(".cfg")) continue;
-                if (!File.Exists(file)) continue;
                 CrookedParser.ParseMapping(file);
+            }
+            foreach (string file in GetModSettingsFiles())
+            {
+                try { CrookedParser.ParseMapping(file); }
+                catch (Exception ex) { ReportBrokenFile(file, ex); }
             }
         }
         catch

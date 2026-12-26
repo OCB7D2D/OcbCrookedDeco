@@ -32,6 +32,13 @@ inside the [`Settings`][2] folder (files ending with `.cfg`). The
 setup has two phases, one is to configure the *variation types*.
 Second is to map *Block names* to *variation types*.
 
+### Settings of Other Mods
+
+Other mods can add their own settings, without any code, by shipping
+`.cfg` files in a folder named `CrookedDecoConfig`. These are read
+after the settings of this mod, in the load order of the mods, so
+they can also change existing types and mappings.
+
 ### Variation Config
 
 The format is `${TYPE}:${PASS};${OPT1};${OPT...}`, e.g.
@@ -133,6 +140,7 @@ Only clone or download the repo if you know what you do!
 - Leave the grass to OcbPrettyGrass 0.7.0 or later when that mod is installed
 - Fix the random grass and decoration variation repeating with every chunk
 - Add `OFF` settings to move blocks with a model by a random distance
+- Load settings from the `CrookedDecoConfig` folder of any other mod as well
 
 ### Version 0.7.0
 
