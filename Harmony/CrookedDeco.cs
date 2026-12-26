@@ -203,6 +203,26 @@ public class CrookedDeco : IModApi
         return version == null || version < new Version(0, 7);
     }
 
+    // Position of the chunk that is being built, as
+    // draw positions are relative to it
+    [ThreadStatic]
+    static Vector3i ChunkPos;
+
+    [HarmonyPatch]
+    public class BlockShape_renderFull
+    {
+        static bool Prepare() => HandlesGrass();
+
+        static IEnumerable<MethodBase> TargetMethods()
+        {
+            yield return AccessTools.Method(typeof(BlockShapeGrass), "renderFull");
+            yield return AccessTools.Method(typeof(BlockShapeGrassShort), "renderFull");
+            yield return AccessTools.Method(typeof(BlockShapeBillboardPlant), "renderFull");
+        }
+
+        static void Prefix(Vector3i _worldPos) => ChunkPos = _worldPos;
+    }
+
     // BlockShapeGrass/BlockShapeBillboardPlant
     [HarmonyPatch(typeof(BlockShapeBillboardPlant), nameof(BlockShapeBillboardPlant.RenderSpinMesh))]
     public class BlockShapeBillboardPlant_RenderSpinMesh
@@ -220,9 +240,9 @@ public class CrookedDeco : IModApi
             ref BlockShapeBillboardPlant.RenderData _data)
         {
             ulong seed = Seed01;
-            StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.x));
-            StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.y));
-            StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.z));
+            StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.x + ChunkPos.x));
+            StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.y + ChunkPos.y));
+            StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.z + ChunkPos.z));
             _data.count += StaticRandom.RangeSquare(0,
                 MeshDescription.GrassQualityPlanes, seed);
             StaticRandom.HashSeed(ref seed, Seed02);
@@ -253,9 +273,9 @@ public class CrookedDeco : IModApi
             ref BlockShapeBillboardPlant.RenderData _data)
         {
             ulong seed = Seed01;
-            StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.z));
-            StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.y));
-            StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.x));
+            StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.z + ChunkPos.z));
+            StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.y + ChunkPos.y));
+            StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.x + ChunkPos.x));
             _data.count += StaticRandom.RangeSquare(0,
                 MeshDescription.GrassQualityPlanes, seed);
             StaticRandom.HashSeed(ref seed, Seed02);
@@ -276,8 +296,8 @@ public class CrookedDeco : IModApi
     public static class BlockShapeNew_renderFace
     {
         static readonly ulong Seed00 = StaticRandom.RandomSeed();
-        static Quaternion DynamicRotation(Vector3 _blockPos, BlockValue _blockValue,
-            Quaternion quat, out Vector3 scale)
+        static Quaternion DynamicRotation(Vector3i _chunkPos, Vector3 _drawPos,
+            BlockValue _blockValue, Quaternion quat, out Vector3 scale)
         {
             scale = Vector3.one;
             // if (Enabled == false) return;
@@ -291,9 +311,9 @@ public class CrookedDeco : IModApi
                 else if (Config.TryGetValue(dynamicTransform, out CrookedConfig config))
                 {
                     bool toppled = config.IsToppled(_blockValue.rotation);
-                    StaticRandom.HashSeed(ref seed, _blockPos.x);
-                    StaticRandom.HashSeed(ref seed, _blockPos.y);
-                    StaticRandom.HashSeed(ref seed, _blockPos.z);
+                    StaticRandom.HashSeed(ref seed, _drawPos.x + _chunkPos.x);
+                    StaticRandom.HashSeed(ref seed, _drawPos.y + _chunkPos.y);
+                    StaticRandom.HashSeed(ref seed, _drawPos.z + _chunkPos.z);
                     scale = config.GetScale(seed);
                     StaticRandom.HashSeed(ref seed, seed);
                     if (config.GetRotation(toppled) is ICrookedVector rot)
@@ -362,6 +382,7 @@ public class CrookedDeco : IModApi
 
             MethodInfo method = AccessTools.Method(typeof(BlockShapeNew_renderFace), "DynamicRotation");
             var rotation = new CodeInstruction[] {
+                new CodeInstruction(OpCodes.Ldarg_1),
                 new CodeInstruction(OpCodes.Ldarg_3),
                 new CodeInstruction(OpCodes.Ldarg_2),
                 new CodeInstruction(OpCodes.Ldloc, rotationLocal),

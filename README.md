@@ -113,6 +113,7 @@ Only clone or download the repo if you know what you do!
 - Read numbers in the settings files the same way on every system language
 - Report missing scale or rotation settings in console commands, not an error
 - Leave the grass to OcbPrettyGrass 0.7.0 or later when that mod is installed
+- Fix the random grass and decoration variation repeating with every chunk
 
 ### Version 0.7.0
 
