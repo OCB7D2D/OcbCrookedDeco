@@ -196,6 +196,13 @@ public class CrookedDeco : IModApi
         }
     }
 
+    // Newer versions of OcbPrettyGrass take care of the grass
+    static bool HandlesGrass()
+    {
+        Version version = ModManager.GetMod("OcbPrettyGrass")?.Version;
+        return version == null || version < new Version(0, 7);
+    }
+
     // BlockShapeGrass/BlockShapeBillboardPlant
     [HarmonyPatch(typeof(BlockShapeBillboardPlant), nameof(BlockShapeBillboardPlant.RenderSpinMesh))]
     public class BlockShapeBillboardPlant_RenderSpinMesh
@@ -206,6 +213,8 @@ public class CrookedDeco : IModApi
         static readonly ulong Seed03 = StaticRandom.RandomSeed();
         static readonly ulong Seed04 = StaticRandom.RandomSeed();
         static readonly ulong Seed05 = StaticRandom.RandomSeed();
+
+        static bool Prepare() => HandlesGrass();
 
         static void Prefix(Vector3 _drawPos,
             ref BlockShapeBillboardPlant.RenderData _data)
@@ -237,6 +246,8 @@ public class CrookedDeco : IModApi
         static readonly ulong Seed03 = StaticRandom.RandomSeed();
         static readonly ulong Seed04 = StaticRandom.RandomSeed();
         static readonly ulong Seed05 = StaticRandom.RandomSeed();
+
+        static bool Prepare() => HandlesGrass();
 
         static void Prefix(Vector3 _drawPos,
             ref BlockShapeBillboardPlant.RenderData _data)
