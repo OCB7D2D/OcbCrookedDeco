@@ -82,7 +82,7 @@ public class CrookedDecoCmd : ConsoleCmdAbstract
                     }
                     foreach (var block in Block.list)
                     {
-                        if (block.Properties == null || block.Properties.Values == null) continue;
+                        if (block == null || block.Properties == null || block.Properties.Values == null) continue;
                         if (block.Properties.Values.TryGetValue("DynamicTransform", out string type))
                         {
                             if (type != _params[1]) continue;

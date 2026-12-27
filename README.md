@@ -141,6 +141,7 @@ Only clone or download the repo if you know what you do!
 - Fix the random grass and decoration variation repeating with every chunk
 - Add `OFF` settings to move blocks with a model by a random distance
 - Load settings from the `CrookedDecoConfig` folder of any other mod as well
+- Fix the `crd find` console command failing with an error
 
 ### Version 0.7.0
 
