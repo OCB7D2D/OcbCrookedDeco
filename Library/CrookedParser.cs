@@ -59,6 +59,12 @@ namespace OCB
                 if (ops.Length < 2) throw new Exception("Not enough arguments for mapping");
                 for (int i = 1; i < ops.Length; i += 1)
                 {
+                    // An empty pattern would match every block
+                    if (ops[i].Length == 0)
+                    {
+                        Log.Warning("[OcbCrookedDeco] Skipping empty mapping pattern in {0}: {1}", path, line);
+                        continue;
+                    }
                     if (!MappingRegexes.TryGetValue(ops[i], out Regex search))
                     {
                         search = new Regex(ops[i]);

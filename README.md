@@ -84,9 +84,14 @@ The y axis is the height.
 
 ### Variation Mapping
 
-The format is `Map:${TYPE}:${REGEX}`, e.g.
+The format is `MAP:${TYPE}:${REGEX}`, e.g.
 
 `MAP:TrashPile:^cntTrashPile`
+
+Further expressions can be added, separated by colons. They are only
+matched against the part of a block name after its last colon, so
+`woodShapes:cube` is matched as `cube`. The shape family in front of
+the colon can't be used to select blocks.
 
 ## Static Randomness
 
@@ -142,6 +147,7 @@ Only clone or download the repo if you know what you do!
 - Add `OFF` settings to move blocks with a model by a random distance
 - Load settings from the `CrookedDecoConfig` folder of any other mod as well
 - Fix the `crd find` console command failing with an error
+- Fix a stray colon in a `MAP` line applying the setting to every block
 
 ### Version 0.7.0
 
